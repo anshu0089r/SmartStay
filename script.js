@@ -15,7 +15,7 @@ const ROOM_TYPE_META = {
 /* ---------------------------------------------------------
    API base URL (persisted in localStorage)
 --------------------------------------------------------- */
-const DEFAULT_API_BASE = "http://localhost:8000";
+const DEFAULT_API_BASE = "https://smartstay-2rld.onrender.com";
 function getApiBase() {
   return localStorage.getItem("roomPredictorApiBase") || DEFAULT_API_BASE;
 }
