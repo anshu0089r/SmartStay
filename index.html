@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Type Predictor · NYC Airbnb</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="grid-veil" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="eyebrow">AIRBNB · NEW YORK CITY</span>
+    <h1 class="title">WHAT KIND<br>OF ROOM<br>IS THIS?</h1>
+    <p class="subtitle">Feed a listing's stats into the model. Get a call, posted like the board at your local station.</p>
+  </div>
+  <button class="settings-btn" id="settingsBtn" title="API settings" aria-label="API settings">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</header>
+
+<div class="settings-panel" id="settingsPanel">
+  <label for="apiBaseInput">API base URL</label>
+  <div class="settings-row">
+    <input type="text" id="apiBaseInput" placeholder="http://localhost:8000" autocomplete="off" spellcheck="false">
+    <button id="saveApiBase" class="ghost-btn small">Save</button>
+  </div>
+  <p class="settings-hint">Points at your FastAPI <code>/predict</code> endpoint. Saved locally in this browser.</p>
+</div>
+
+<main class="layout">
+
+  <section class="panel form-panel" aria-label="Listing details form">
+    <div class="panel-head">
+      <span class="line-tag">IN</span>
+      <h2>LISTING DETAILS</h2>
+    </div>
+
+    <form id="predictForm" novalidate>
+
+      <fieldset>
+        <legend>Location</legend>
+        <div class="field-row two">
+          <div class="field">
+            <label for="latitude">Latitude</label>
+            <input type="number" id="latitude" name="latitude" step="0.000001" min="-90" max="90" value="40.7128" required>
+          </div>
+          <div class="field">
+            <label for="longitude">Longitude</label>
+            <input type="number" id="longitude" name="longitude" step="0.000001" min="-180" max="180" value="-73.9600" required>
+          </div>
+        </div>
+        <div class="field-row two">
+          <div class="field">
+            <label for="neighbourhood_group">Borough</label>
+            <select id="neighbourhood_group" name="neighbourhood_group" required></select>
+          </div>
+          <div class="field">
+            <label for="neighbourhood">Neighbourhood</label>
+            <input type="text" id="neighbourhood" name="neighbourhood" list="neighbourhoodList" placeholder="Start typing…" required autocomplete="off">
+            <datalist id="neighbourhoodList"></datalist>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pricing &amp; stay</legend>
+        <div class="field-row three">
+          <div class="field">
+            <label for="price">Price / night ($)</label>
+            <input type="number" id="price" name="price" min="0" step="1" value="150" required>
+          </div>
+          <div class="field">
+            <label for="minimum_nights">Min. nights</label>
+            <input type="number" id="minimum_nights" name="minimum_nights" min="1" max="365" step="1" value="3" required>
+          </div>
+          <div class="field">
+            <label for="availability_365">Days available / yr</label>
+            <input type="number" id="availability_365" name="availability_365" min="0" max="365" step="1" value="180" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Reviews &amp; host</legend>
+        <div class="field-row three">
+          <div class="field">
+            <label for="number_of_reviews">Total reviews</label>
+            <input type="number" id="number_of_reviews" name="number_of_reviews" min="0" step="1" value="24" required>
+          </div>
+          <div class="field">
+            <label for="reviews_per_month">Reviews / month</label>
+            <input type="number" id="reviews_per_month" name="reviews_per_month" min="0" step="0.01" value="1.2" required>
+          </div>
+          <div class="field">
+            <label for="calculated_host_listings_count">Host's listings</label>
+            <input type="number" id="calculated_host_listings_count" name="calculated_host_listings_count" min="0" step="1" value="1" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" id="predictBtn">
+          <span class="btn-label">GET PREDICTION</span>
+          <span class="btn-bullet" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="ghost-btn" id="randomizeBtn">Randomize listing</button>
+      </div>
+      <p class="form-error" id="formError" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="panel result-panel" aria-label="Prediction result" id="resultPanel">
+    <div class="panel-head">
+      <span class="line-tag">OUT</span>
+      <h2>DEPARTURE BOARD</h2>
+    </div>
+
+    <div class="board" id="board">
+      <div class="board-idle" id="boardIdle">
+        <div class="board-row placeholder"></div>
+        <div class="board-row placeholder"></div>
+        <p class="board-idle-text">— — — AWAITING INPUT — — —</p>
+      </div>
+
+      <div class="board-result" id="boardResult" hidden>
+        <div class="result-hero">
+          <div class="bullet" id="resultBullet">E</div>
+          <div class="result-hero-text">
+            <span class="result-eyebrow">PREDICTED ROOM TYPE</span>
+            <span class="result-label" id="resultLabel">Entire home/apt</span>
+            <span class="result-confidence" id="resultConfidence">92% confidence</span>
+          </div>
+        </div>
+
+        <div class="prob-list" id="probList"></div>
+      </div>
+
+      <div class="board-error" id="boardErrorBox" hidden>
+        <span class="board-error-code">SERVICE CHANGE</span>
+        <p id="boardErrorText">Couldn't reach the model.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span>Random Forest pipeline · scikit-learn · served via FastAPI</span>
+  <span id="clock"></span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
